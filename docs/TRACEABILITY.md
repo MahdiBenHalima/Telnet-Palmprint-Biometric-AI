@@ -1,0 +1,17 @@
+# Traceability and scope
+
+This portfolio is a newly authored reconstruction of general AI methods observed in the internship implementation, not a release of the original source. Original artifacts remain private.
+
+| Observed original behavior | Public implementation | Status |
+|---|---|---|
+| YOLO best confidence ROI, clipped box, 224px resize | vision.crop_roi / ImagePipeline | Reconstructed; detector weights absent |
+| RGB and ImageNet normalization | vision.preprocess | Reconstructed |
+| ResNet50, linear + batch normalization, 512D L2 | vision.PalmEncoder | Reconstructed; trained checkpoint absent |
+| ArcFace-named encoder checkpoint | optional local encoder loading | Training notebook unavailable for review; no training result asserted |
+| 20 images and mean normalized template | matching.build_template | Reconstructed; rejects invalid vectors |
+| FAISS flat inner product | matching.Gallery | Optional FAISS; NumPy reference |
+| Top-K 5 and 0.80 decision | matching.Gallery | Research defaults, not calibrated |
+| FastAPI enroll/verify endpoints | api.py | Synthetic read-only API, not original service |
+| Persistent gallery and mobile integration | excluded | Privacy and scope |
+
+The original private code was reviewed for architectural behavior. The training notebook could not be retrieved; no claim of reproduced classification accuracy, identification accuracy, FAR or FRR is made.
