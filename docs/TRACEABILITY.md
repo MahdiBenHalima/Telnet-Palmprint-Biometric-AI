@@ -7,7 +7,7 @@ This portfolio is a newly authored reconstruction of general AI methods observed
 | YOLO best confidence ROI, clipped box, 224px resize | vision.crop_roi / ImagePipeline | Reconstructed; detector weights absent |
 | RGB and ImageNet normalization | vision.preprocess | Reconstructed |
 | ResNet50, linear + batch normalization, 512D L2 | vision.PalmEncoder | Reconstructed; trained checkpoint absent |
-| ArcFace-named encoder checkpoint | optional local encoder loading | Training notebook unavailable for review; no training result asserted |
+| ArcFace-named encoder checkpoint | optional local encoder loading | Independent ArcFace texture-training example added; original training not reproduced |
 | 20 images and mean normalized template | matching.build_template | Reconstructed; rejects invalid vectors |
 | FAISS flat inner product | matching.Gallery | Optional FAISS; NumPy reference |
 | Top-K 5 and 0.80 decision | matching.Gallery | Research defaults, not calibrated |
@@ -15,3 +15,5 @@ This portfolio is a newly authored reconstruction of general AI methods observed
 | Persistent gallery and mobile integration | excluded | Privacy and scope |
 
 The original private code was reviewed for architectural behavior. The training notebook could not be retrieved; no claim of reproduced classification accuracy, identification accuracy, FAR or FRR is made.
+
+The new backbone factories, synthetic evaluation, notebooks and training loop are independently authored experiments, not copies of private artifacts.

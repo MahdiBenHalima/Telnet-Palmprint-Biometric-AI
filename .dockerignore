@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+*.pt
+*.pth
+*.npy
+*.npz
+data
+outputs

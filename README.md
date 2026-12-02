@@ -18,7 +18,7 @@ This repository is an independently authored reconstruction of the AI pipeline, 
 | Palm localization | YOLO adapter · OpenCV | Locate the palm region of interest (ROI) |
 | Image preprocessing | 224 × 224 RGB · ImageNet normalization | Standardize encoder input |
 | Deep feature extraction | PyTorch · ResNet50 · Linear projection · BatchNorm | Generate a 512-dimensional representation |
-| Metric learning | ArcFace-related checkpoint in original runtime | Learn discriminative representations during training; training is not reproduced here |
+| Metric learning | Independent ArcFace training example on artificial textures | Demonstrate angular-margin training without private data |
 | Template aggregation | Mean of 20 normalized embeddings · L2 normalization | Represent multiple enrollment samples |
 | Vector retrieval | FAISS IndexFlatIP · NumPy reference | Exact cosine-similarity ranking |
 | Recognition decision | Top-K search · Configurable threshold | Demonstrate acceptance and rejection logic |
@@ -54,7 +54,7 @@ The image inference adapter requires authorized detector and encoder weights. Th
 - Integrated embedding generation and FAISS-based similarity retrieval into the AI inference workflow.
 - Contributed to the integration of AI capabilities through FastAPI within a broader application architecture.
 
-The original project also explored ConvNeXt and Transformer architectures, according to its documentation. Their training and comparative performance are not reproduced or independently verified in this repository.
+The original project also explored ConvNeXt and Transformer architectures, according to its documentation. Optional untrained ConvNeXt and ViT backbones are provided for new experiments on artificial textures; original comparative performance is not reproduced.
 
 ### Public engineering reconstruction
 
@@ -101,7 +101,7 @@ RGB tensor (N, 3, 224, 224)
    Embedding (N, 512)
 ```
 
-**Metric learning:** ArcFace introduces an additive angular margin during supervised training to encourage separation between identity classes. It is a training objective, not an additional inference-stage classifier. The original runtime references an ArcFace-named checkpoint; the training notebook and trained weights were unavailable for verification. This public implementation provides the encoder architecture and checkpoint-loading interface, not an ArcFace training loop or a pretrained recognition model.
+**Metric learning:** ArcFace introduces an additive angular margin during supervised training to encourage separation between identity classes. It is a training objective, not an additional inference-stage classifier. The original runtime references an ArcFace-named checkpoint; the training notebook and trained weights were unavailable for verification. This public implementation now includes an independently authored ArcFace head and training loop on generated geometric textures, plus the local checkpoint-loading interface. No pretrained recognition model is supplied.
 
 An untrained encoder is useful for validating tensor shapes and numerical behavior, not recognition quality.
 
@@ -140,7 +140,15 @@ Telnet-Palmprint-Biometric-AI/
 │   ├── vision.py        # ROI, preprocessing, encoder, local inference
 │   ├── matching.py      # Normalization, templates and vector retrieval
 │   ├── demo.py          # Deterministic artificial-vector demonstration
-│   └── api.py           # Local FastAPI endpoints
+│   ├── api.py           # Local FastAPI endpoints
+│   ├── synthetic.py     # Artificial vector and texture generation
+│   ├── evaluation.py    # Rank-K and threshold sweep
+│   ├── metric_learning.py # ArcFace head
+│   ├── backbones.py     # ResNet50, ConvNeXt and ViT factories
+│   └── train_synthetic.py # Reproducible texture training
+├── notebooks/           # Three executable research examples
+├── examples/
+├── Dockerfile
 ├── tests/
 │   ├── test_matching.py # Vector, ranking, decision and API tests
 │   └── test_vision.py   # ROI, tensor, encoder and FAISS parity checks
@@ -212,6 +220,21 @@ if embedding is not None:
 ```
 
 No compatible trained checkpoints are supplied or claimed to have been validated with the public code.
+
+## Reproducible research experiments
+
+```bash
+python -m palmprint_ai.evaluation --output evaluation.json
+pip install -e '.[vision,test]'
+python -m palmprint_ai.train_synthetic --epochs 2
+```
+
+Three notebooks cover ROI preprocessing, metric learning and synthetic retrieval evaluation. The optional backbone factory supports ResNet50, ConvNeXt Tiny and ViT-B/16 without downloading weights. Training uses artificial geometric textures, not biometric images. See [research workflow](docs/RESEARCH_WORKFLOW.md). Run the notebooks with a local Jupyter installation.
+
+```bash
+docker build -t palmprint-ai .
+docker run --rm -p 127.0.0.1:8000:8000 palmprint-ai
+```
 
 ## 8. Automated testing and continuous integration
 
