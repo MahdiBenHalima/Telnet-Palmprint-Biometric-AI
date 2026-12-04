@@ -7,7 +7,7 @@
 
 During my two-month engineering internship at **TELNET**, I worked on a palmprint recognition system combining image localization, deep feature extraction and biometric similarity search within a web and mobile application architecture.
 
-This repository is an independently authored reconstruction of the AI pipeline, based on the technical behavior of the internship implementation. It focuses on **computer vision and AI service engineering**, not the full business application. Original proprietary source, real biometric records and trained checkpoints are not distributed.
+This repository presents the **AI research and inference components of my TELNET internship project**, including a sanitized, source-derived training notebook and FastAPI inference service, alongside independently authored reproducible examples. It focuses on computer vision, deep learning, biometric embedding engineering and vector retrieval. The frontend, mobile application and business backend are outside the public scope; private biometric data and trained checkpoints are excluded.
 
 ---
 
@@ -18,13 +18,19 @@ This repository is an independently authored reconstruction of the AI pipeline, 
 | Palm localization | YOLO adapter · OpenCV | Locate the palm region of interest (ROI) |
 | Image preprocessing | 224 × 224 RGB · ImageNet normalization | Standardize encoder input |
 | Deep feature extraction | PyTorch · ResNet50 · Linear projection · BatchNorm | Generate a 512-dimensional representation |
-| Metric learning | Independent ArcFace training example on artificial textures | Demonstrate angular-margin training without private data |
+| Model experimentation | ResNet50 · DenseNet121 · EfficientNet-B0 · ConvNeXt-Tiny | Compare deep learning backbones |
+| Metric learning | ArcFace · 512D embeddings | Learn discriminative biometric representations |
 | Template aggregation | Mean of 20 normalized embeddings · L2 normalization | Represent multiple enrollment samples |
 | Vector retrieval | FAISS IndexFlatIP · NumPy reference | Exact cosine-similarity ranking |
 | Recognition decision | Top-K search · Configurable threshold | Demonstrate acceptance and rejection logic |
-| AI service | FastAPI · Automated tests · GitHub Actions | Expose and validate a reproducible local demo |
+| AI service | FastAPI · Enrollment and recognition | Integrate local image inference and similarity search |
+| Evaluation | ROC · FAR · FRR · EER · Rank-K | Analyze biometric recognition experimentally |
 
 **Tech stack:** Python · PyTorch · torchvision · OpenCV · Ultralytics YOLO · NumPy · FAISS · FastAPI · pytest · GitHub Actions
+
+## Engineering problem
+
+Palmprint recognition requires robust ROI localization, discriminative feature representations, reliable enrollment templates and efficient similarity retrieval. The project separates model research from inference, with an experimental evaluation workflow for comparing architectures and recognition operating points.
 
 ## 1. System architecture
 
@@ -43,7 +49,7 @@ flowchart TD
     J --> K["Top-K ranking and threshold decision"]
 ```
 
-The image inference adapter requires authorized detector and encoder weights. The default executable demonstration bypasses image inference and uses deterministic artificial vectors to exercise the actual template and matching code. The public FastAPI application exposes that synthetic demonstration only.
+The image inference adapter requires authorized detector and encoder weights. The default executable demonstration bypasses image inference and uses deterministic artificial vectors to exercise the actual template and matching code. The repository also includes a separate source-derived FastAPI service for local image-based enrollment and recognition with authorized weights.
 
 ## 2. My technical contributions
 
@@ -54,11 +60,12 @@ The image inference adapter requires authorized detector and encoder weights. Th
 - Integrated embedding generation and FAISS-based similarity retrieval into the AI inference workflow.
 - Contributed to the integration of AI capabilities through FastAPI within a broader application architecture.
 
-The original project also explored ConvNeXt and Transformer architectures, according to its documentation. Optional untrained ConvNeXt and ViT backbones are provided for new experiments on artificial textures; original comparative performance is not reproduced.
+The released research notebook covers dataset preparation, YOLO pose training, ROI extraction, augmentation, ResNet50, DenseNet121, EfficientNet-B0 and ConvNeXt-Tiny experiments, ArcFace training, quality-based enrollment and biometric evaluation. Optional independently authored ConvNeXt and ViT examples remain available for synthetic experiments; original comparative performance is not reproduced.
 
-### Public engineering reconstruction
+### Public AI release
 
-- Reconstructed the ROI extraction and image normalization pipeline with optional YOLO and PyTorch adapters.
+- Released sanitized original research and inference source, with private data and artifacts removed.
+- Independently reconstructed the ROI extraction and image normalization pipeline with optional YOLO and PyTorch adapters.
 - Implemented validated 512-dimensional vector normalization, template aggregation and exact similarity ranking with NumPy and optional FAISS.
 - Added deterministic fixtures, a local demonstration API, automated tests and continuous integration.
 - Documented the correspondence to the original runtime, evaluation limitations and privacy boundaries.
@@ -101,7 +108,7 @@ RGB tensor (N, 3, 224, 224)
    Embedding (N, 512)
 ```
 
-**Metric learning:** ArcFace introduces an additive angular margin during supervised training to encourage separation between identity classes. It is a training objective, not an additional inference-stage classifier. The original runtime references an ArcFace-named checkpoint; the training notebook and trained weights were unavailable for verification. This public implementation now includes an independently authored ArcFace head and training loop on generated geometric textures, plus the local checkpoint-loading interface. No pretrained recognition model is supplied.
+**Metric learning:** ArcFace introduces an additive angular margin during supervised training to encourage separation between identity classes. It is a training objective, not an additional inference-stage classifier. The source-derived research notebook includes ArcFace training and evaluation code. The independent demonstration also provides an ArcFace head and training loop on generated geometric textures, plus a local checkpoint-loading interface. No pretrained recognition model is supplied.
 
 An untrained encoder is useful for validating tensor shapes and numerical behavior, not recognition quality.
 
@@ -135,7 +142,14 @@ This is a historical research setting, **not a calibrated security threshold**. 
 
 ```text
 Telnet-Palmprint-Biometric-AI/
-├── src/palmprint_ai/
+├── ml-research/
+│   ├── notebooks/palmprint_model_experiments.ipynb # Original research source
+│   ├── requirements.txt
+│   └── PROVENANCE.md
+├── backend-fastapi/    # Source-derived AI inference service
+│   ├── main.py
+│   └── requirements.txt
+├── src/palmprint_ai/   # Independent reproducible examples
 │   ├── __init__.py
 │   ├── vision.py        # ROI, preprocessing, encoder, local inference
 │   ├── matching.py      # Normalization, templates and vector retrieval
@@ -180,7 +194,7 @@ pytest -q
 
 The demonstration constructs three artificial gallery templates from seeded numerical vectors and exercises both a known-like probe and an unknown-like probe. Expected behavior: the first is accepted as synthetic-A, the second is rejected. These are controlled functional checks, not biometric accuracy measurements.
 
-### Local API
+### Independent synthetic API
 
 ```bash
 uvicorn palmprint_ai.api:app --host 127.0.0.1 --port 8000
@@ -196,7 +210,7 @@ uvicorn palmprint_ai.api:app --host 127.0.0.1 --port 8000
 curl http://127.0.0.1:8000/demo/recognition
 ```
 
-The response contains mode, known and unknown fields; each decision includes label, similarity and accepted. The API has no image upload or enrollment endpoint and does not identify people.
+The response contains mode, known and unknown fields; each decision includes label, similarity and accepted. This synthetic API has no image upload or enrollment endpoint and does not identify people.
 
 ### Optional local image inference
 
@@ -221,7 +235,22 @@ if embedding is not None:
 
 No compatible trained checkpoints are supplied or claimed to have been validated with the public code.
 
-## Reproducible research experiments
+## Original AI research and inference service
+
+- [Research notebook](ml-research/notebooks/palmprint_model_experiments.ipynb): original source-derived learning pipeline, from YOLO pose and ROI preparation to classification, ArcFace, FAISS retrieval and ROC/FAR/FRR/EER analysis.
+- [FastAPI inference service](backend-fastapi/): local image-based enrollment and recognition through `/api/health`, `/api/enroll` and `/api/verify`.
+
+To run the source-derived service locally, provide authorized detector and encoder checkpoints at `models/best.pt` and `models/checkpoints/embedding_model_arcface.pth` relative to the service directory.
+
+```bash
+cd backend-fastapi
+pip install -r requirements.txt
+uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+The notebook requires independently authorized local data; historical notebook outputs have been removed. See [research provenance and setup](ml-research/PROVENANCE.md) for details. Neither trained weights nor real biometric templates are supplied. The service is intended for local research only.
+
+## Reproducible synthetic research experiments
 
 ```bash
 python -m palmprint_ai.evaluation --output evaluation.json
@@ -265,13 +294,13 @@ A real biometric evaluation would require authorized datasets, documented traini
 | EER | Operating point where FAR and FRR are equal or approximately equal |
 | Failure to acquire | Proportion of samples that cannot produce a usable template |
 
-The original training artifacts and evaluation results were not available for independent verification. **No real-world accuracy, FAR, FRR, EER or latency result is asserted.** See [evaluation protocol](docs/EVALUATION.md) for the proposed validation methodology.
+The original evaluation code is included, but the private training artifacts and historical results are not distributed. Actual biometric training and evaluation have not been rerun for this release. **No real-world accuracy, FAR, FRR, EER or latency result is asserted.** See [evaluation protocol](docs/EVALUATION.md) for the proposed validation methodology.
 
 ## 10. Traceability and responsible use
 
-The public implementation reconstructs general AI methods observed in the private project rather than distributing its original source. See [implementation traceability](docs/TRACEABILITY.md) for the correspondence and exclusions.
+The public release includes sanitized source-derived AI research and inference modules, separated from the independent synthetic examples. See [implementation traceability](docs/TRACEABILITY.md) for the correspondence and exclusions.
 
-- No original company code, personal palm images, real identity galleries, biometric templates or trained checkpoints are intentionally included.
+- No personal palm images, real identity galleries, biometric templates, private credentials or trained checkpoints are intentionally included.
 - The original Spring Boot, Angular and Android application components are outside the public scope.
 - The demonstration is not a production authentication or access-control system. Liveness detection, spoof resistance, secure template storage, access control and independent operational evaluation are outside its scope.
 - Use only authorized models and data. Untrusted model checkpoints can pose security risks.
@@ -284,4 +313,4 @@ Read the [privacy and security notice](docs/SECURITY_NOTICE.md) before adapting 
 **Context:** Two-month engineering internship — TELNET  
 **Focus:** Computer Vision · Deep Learning · Embedding Engineering · Vector Retrieval · AI Model Integration
 
-Independent portfolio project; not an official TELNET product.
+AI engineering portfolio release; not an official TELNET product.
