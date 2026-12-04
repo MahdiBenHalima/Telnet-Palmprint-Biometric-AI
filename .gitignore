@@ -31,3 +31,14 @@ data/
 outputs/
 evaluation.json
 .ipynb_checkpoints/
+
+# Private research outputs and local model artifacts
+results/
+runs/
+models/checkpoints/
+*.faiss
+*.csv
+*.xlsx
+*.log
+*.pem
+*.key

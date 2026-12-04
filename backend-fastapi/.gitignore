@@ -1,0 +1,11 @@
+storage/
+results/
+models/checkpoints/
+*.pt
+*.pth
+*.npy
+*.npz
+*.faiss
+.env
+.env.*
+__pycache__/

@@ -1,6 +1,6 @@
 # Traceability and scope
 
-This portfolio is a newly authored reconstruction of general AI methods observed in the internship implementation, not a release of the original source. Original artifacts remain private.
+The root portfolio package is an independently authored reconstruction. The separate ml-research and backend-fastapi directories now contain sanitized source-derived research and inference code. Original artifacts remain private.
 
 | Observed original behavior | Public implementation | Status |
 |---|---|---|
@@ -14,6 +14,6 @@ This portfolio is a newly authored reconstruction of general AI methods observed
 | FastAPI enroll/verify endpoints | api.py | Synthetic read-only API, not original service |
 | Persistent gallery and mobile integration | excluded | Privacy and scope |
 
-The original private code was reviewed for architectural behavior. The training notebook could not be retrieved; no claim of reproduced classification accuracy, identification accuracy, FAR or FRR is made.
+The original private code was reviewed for architectural behavior. The source-only training notebook has now been retrieved and restored with historical outputs, identifiers and private metadata removed. No claim of reproduced classification accuracy, identification accuracy, FAR or FRR is made. See [research provenance](../ml-research/PROVENANCE.md).
 
 The new backbone factories, synthetic evaluation, notebooks and training loop are independently authored experiments, not copies of private artifacts.
